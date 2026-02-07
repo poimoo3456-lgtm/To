@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เป็นหนึ่งไม่พึ่งยา - TO BE NUMBER ONE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        body {
+            font-family: 'Kanit', sans-serif;
+            background-color: #e60000; /* สีแดงสด */
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+        #game-box {
+            width: 90%;
+            max-width: 500px;
+            background: rgba(0, 0, 0, 0.85);
+            padding: 30px;
+            border-radius: 25px;
+            box-shadow: 0 0 30px rgba(255,255,255,0.3);
+            text-align: center;
+            border: 3px solid #ffffff;
+        }
+        h1 { color: #ffcc00; text-shadow: 2px 2px #000; }
+        .btn {
+            background: #ffffff;
+            color: #e60000;
+            border: none;
+            padding: 15px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+            width: 100%;
+            margin-bottom: 12px;
+            transition: 0.3s;
+        }
+        .btn:hover { background: #ffcc00; color: #000; transform: scale(1.03); }
+        .tip-box {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 15px;
+            border-left: 6px solid #ffcc00;
+            text-align: left;
+            line-height: 1.5;
+        }
+        #q-number { color: #ffcc00; font-size: 22px; font-weight: bold; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+<div id="game-box">
+    <h1>👑 เกม "เป็นหนึ่งไม่พึ่งยา"</h1>
+    <div id="q-number">บทเรียนที่ 0</div>
+    <div id="content">
+        <p>ยินดีต้อนรับ! มาเรียนรู้ประวัติและตอบคำถาม TO BE NUMBER ONE กันครับ</p>
+        <button class="btn" onclick="nextQuestion()">เข้าสู่คำถามข้อที่ 1</button>
+    </div>
+    <div id="options"></div>
+</div>
+
+<script>
+    let score = 0;
+    let currentQ = 0;
+
+    const questions = [
+        {
+            title: "คำถามที่ 1: ประวัติการก่อตั้ง",
+            tip: "โครงการ TO BE NUMBER ONE ก่อตั้งขึ้นในปี พ.ศ. 2545 เพื่อรณรงค์ป้องกันและแก้ไขปัญหายาเสพติดในกลุ่มเยาวชน",
+            q: "โครงการ TO BE NUMBER ONE ก่อตั้งขึ้นในปี พ.ศ. ใด?",
+            options: ["พ.ศ. 2540", "พ.ศ. 2545"],
+            answer: 1
+        },
+        {
+            title: "คำถามที่ 2: องค์ประธานโครงการ",
+            tip: "ทูลกระหม่อมหญิงอุบลรัตนราชกัญญา สิริวัฒนาพรรณวดี ทรงเป็นองค์ประธานและทรงทุ่มเททำงานเพื่อเยาวชนไทยอย่างต่อเนื่อง",
+            q: "ใครคือองค์ประธานโครงการ TO BE NUMBER ONE?",
+            options: ["ทูลกระหม่อมหญิงอุบลรัตนราชกัญญาฯ", "สมเด็จพระเจ้าลูกเธอ เจ้าฟ้าสิริวัณณวรีฯ"],
+            answer: 0
+        },
+        {
+            title: "คำถามที่ 3: ความหมายของสัญลักษณ์",
+            tip: "สัญลักษณ์โครงการเป็นรูป 'เลข 1' และมีสีม่วง-ชมพูเป็นหลัก สื่อถึงพลังความสดใสและการก้าวไปสู่จุดสูงสุด",
+            q: "สีที่เป็นเอกลักษณ์ประจำโครงการคือสีคู่ใด?",
+            options: ["เหลือง - ฟ้า", "ม่วง - ชมพู"],
+            answer: 1
+        },
+        {
+            title: "คำถามที่ 4: ศูนย์เพื่อนใจ (Friend Corner)",
+            tip: "เป็นสถานที่ให้คำปรึกษาและจัดกิจกรรมสร้างสรรค์ ภายใต้แนวคิด 'ปรับทุกข์ สร้างสุข แก้ปัญหา'",
+            q: "สโลแกนของศูนย์เพื่อนใจ TO BE NUMBER ONE คือข้อใด?",
+            options: ["ปรับทุกข์ สร้างสุข แก้ปัญหา", "เพื่อนช่วยเพื่อน เพื่ออนาคต"],
+            answer: 0
+        },
+        {
+            title: "คำถามที่ 5: กลุ่มเป้าหมายหลัก",
+            tip: "โครงการเน้นสร้างภูมิคุ้มกันทางจิตใจให้กับเด็กและเยาวชนทั่วประเทศ โดยเฉพาะในช่วงอายุ 6 - 24 ปี",
+            q: "โครงการมุ่งเน้นพัฒนาบุคคลกลุ่มใดเป็นหลัก?",
+            options: ["เด็กและเยาวชน", "ผู้สูงอายุในชุมชน"],
+            answer: 0
+        },
+        {
+            title: "คำถามที่ 6: กิจกรรมสร้างชื่อเสียง",
+            tip: "การประกวดดนตรีและเต้น เป็นกิจกรรมหลักที่ช่วยให้เยาวชนได้แสดงออกอย่างถูกต้องและห่างไกลยาเสพติด",
+            q: "การประกวดเต้นระดับประเทศของโครงการมีชื่อว่าอะไร?",
+            options: ["TO BE NO.1 DANCERCISE", "THE STAR IDOL"],
+            answer: 0
+        },
+        {
+            title: "คำถามที่ 7: การเป็นสมาชิก",
+            tip: "การสมัครสมาชิกทำได้ง่ายและไม่เสียค่าใช้จ่าย เพื่อร่วมเป็นเครือข่าย 'เป็นหนึ่งโดยไม่พึ่งยาเสพติด'",
+            q: "ข้อความใดคือคำขวัญที่เป็นหัวใจของโครงการ?",
+            options: ["เป็นหนึ่งโดยไม่พึ่งยาเสพติด", "ร่วมใจต้านภัยสิ่งเสพติด"],
+            answer: 0
+        },
+        {
+            title: "คำถามที่ 8: แนวทางปฏิบัติ",
+            tip: "การจะเป็นหนึ่งได้ตามเป้าหมายโครงการ คือการรู้จักรักตัวเอง มีความเชื่อมั่น และทำกิจกรรมที่เป็นประโยชน์",
+            q: "หากเพื่อนชวนไปยุ่งเกี่ยวกับยาเสพติด สมาชิก TO BE NO.1 ควรทำอย่างไร?",
+            options: ["ปฏิเสธอย่างชัดเจนและชวนเพื่อนทำกิจกรรมอื่น", "ลองสักครั้งเพื่อให้เพื่อนยอมรับ"],
+            answer: 0
+        }
+    ];
+
+    function nextQuestion() {
+        if (currentQ < questions.length) {
+            const data = questions[currentQ];
+            document.getElementById('q-number').innerText = data.title;
+            document.getElementById('content').innerHTML = `
+                <div class="tip-box">📖 <b>เกร็ดความรู้:</b> ${data.tip}</div>
+                <p style="font-size: 20px; font-weight: bold;">${data.q}</p>
+            `;
+            
+            document.getElementById('options').innerHTML = '';
+            data.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'btn';
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(index);
+                document.getElementById('options').appendChild(btn);
+            });
+        } else {
+            showResult();
+        }
+    }
+
+    function checkAnswer(idx) {
+        if (idx === questions[currentQ].answer) {
+            score += 10;
+            // เอฟเฟกต์พลุ
+            confetti({
+                particleCount: 150,
+                spread: 70,
+                origin: { y: 0.6 },
+                colors: ['#ffffff', '#ffcc00', '#ff0000']
+            });
+            currentQ++;
+            nextQuestion();
+        } else {
+            alert("คำตอบยังไม่ถูกต้อง ลองอ่านเกร็ดความรู้อีกครั้งนะ!");
+        }
+    }
+
+    function showResult() {
+        document.getElementById('q-number').innerText = "สรุปผลคะแนน";
+        document.getElementById('content').innerHTML = `
+            <h2 style="color: #ffcc00;">ยินดีด้วย! คุณเก่งมาก</h2>
+            <p style="font-size: 26px;">ได้คะแนน: ${score} / 80</p>
+            <p>คุณมีความรู้พื้นฐานและมีจิตใจที่เข้มแข็ง<br>พร้อมจะเป็นหนึ่งโดยไม่พึ่งยาเสพติดแล้ว!</p>
+        `;
+        document.getElementById('options').innerHTML = `<button class="btn" onclick="location.reload()">เริ่มเล่นใหม่อีกครั้ง</button>`;
+        
+        // พลุฉลองจบเกม
+        var end = Date.now() + (4 * 1000);
+        (function frame() {
+            confetti({ particleCount: 7, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#fff', '#fc0'] });
+            confetti({ particleCount: 7, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#fff', '#fc0'] });
+            if (Date.now() < end) { requestAnimationFrame(frame); }
+        }());
+    }
+</script>
+
+</body>
+</html>
